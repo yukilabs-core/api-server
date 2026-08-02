@@ -18,14 +18,14 @@ try {
 
 function signAccess(payload) {
   return keys
-    ? jwt.sign(payload, keys.privateKey, { expiresIn: '15m', algorithm: 'RS256' })
-    : jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '15m' });
+    ? jwt.sign({ ...payload, type: 'access' }, keys.privateKey, { expiresIn: '15m', algorithm: 'RS256' })
+    : jwt.sign({ ...payload, type: 'access' }, process.env.JWT_SECRET, { expiresIn: '15m' });
 }
 
 function signRefresh(payload) {
   return keys
-    ? jwt.sign(payload, keys.privateKey, { expiresIn: '30d', algorithm: 'RS256' })
-    : jwt.sign(payload, process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET, { expiresIn: '30d' });
+    ? jwt.sign({ ...payload, type: 'refresh' }, keys.privateKey, { expiresIn: '30d', algorithm: 'RS256' })
+    : jwt.sign({ ...payload, type: 'refresh' }, process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET, { expiresIn: '30d' });
 }
 
 class AuthService {
@@ -118,6 +118,10 @@ class AuthService {
         ? jwt.verify(token, keys.publicKey)
         : jwt.verify(token, process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET);
     } catch {
+      throw Object.assign(new Error('Invalid or expired refresh token'), { code: 'INVALID_TOKEN', status: 401 });
+    }
+
+    if (decoded.type !== 'refresh') {
       throw Object.assign(new Error('Invalid or expired refresh token'), { code: 'INVALID_TOKEN', status: 401 });
     }
 

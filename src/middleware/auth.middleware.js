@@ -19,10 +19,15 @@ function authMiddleware(req, res, next) {
   }
 
   try {
-    // Verify with appropriate key based on RS256/HS256 configuration
     const decoded = keys
       ? jwt.verify(token, keys.publicKey)
       : jwt.verify(token, process.env.JWT_SECRET);
+
+    if (decoded.type !== 'access') {
+      return res.status(401).json(
+        APIResponse.error('INVALID_TOKEN', 'Token expired or invalid')
+      );
+    }
 
     req.user = decoded;
     next();

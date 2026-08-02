@@ -92,7 +92,10 @@ describe("AuthService (HS256 / Supabase-unconfigured)", () => {
     });
 
     it("returns new access_token when refresh token is valid and user exists", async () => {
-      const token = jwt.sign({ user_id: "u1" }, "test-refresh-secret");
+      const token = jwt.sign(
+        { user_id: "u1", type: "refresh" },
+        "test-refresh-secret",
+      );
       const chain = mockChain({
         data: { role: "viewer", email: "alice@x.com" },
         error: null,
