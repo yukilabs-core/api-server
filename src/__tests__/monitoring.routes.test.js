@@ -62,6 +62,8 @@ describe("monitoring routes", () => {
       const res = await request(makeApp()).get("/health/detailed");
       expect(res.status).toBe(503);
       expect(res.body.success).toBe(false);
+      expect(res.body.error).toBe("Database connection failed");
+      expect(res.body.error).not.toContain("db error");
     });
   });
 

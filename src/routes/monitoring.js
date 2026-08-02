@@ -16,7 +16,7 @@ router.get('/health/detailed', (req, res) => {
     res.status(503).json({
       success: false,
       data: health,
-      error: err.message,
+      error: "Database connection failed",
     });
   }
 });
@@ -32,7 +32,7 @@ router.get('/metrics', (req, res) => {
   } catch (err) {
     res.status(500).json({
       success: false,
-      error: err.message,
+      error: "Failed to retrieve metrics",
     });
   }
 });
@@ -50,7 +50,7 @@ router.get('/errors', (req, res) => {
   } catch (err) {
     res.status(500).json({
       success: false,
-      error: err.message,
+      error: "Failed to retrieve error statistics",
     });
   }
 });

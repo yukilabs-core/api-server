@@ -13,7 +13,8 @@ class AuthController {
       res.json(APIResponse.success(result));
     } catch (err) {
       const status = err.status ?? 401;
-      res.status(status).json(APIResponse.error(err.code ?? 'UNAUTHORIZED', err.message));
+      const message = err.code ? err.message : 'Authentication failed';
+      res.status(status).json(APIResponse.error(err.code ?? 'UNAUTHORIZED', message));
     }
   }
 
@@ -24,7 +25,8 @@ class AuthController {
       res.status(201).json(APIResponse.success(result));
     } catch (err) {
       const status = err.status ?? 400;
-      res.status(status).json(APIResponse.error(err.code ?? 'REGISTRATION_FAILED', err.message));
+      const message = err.code ? err.message : 'Registration failed';
+      res.status(status).json(APIResponse.error(err.code ?? 'REGISTRATION_FAILED', message));
     }
   }
 
@@ -38,7 +40,8 @@ class AuthController {
       res.json(APIResponse.success(result));
     } catch (err) {
       const status = err.status ?? 401;
-      res.status(status).json(APIResponse.error(err.code ?? 'INVALID_TOKEN', err.message));
+      const message = err.code ? err.message : 'Token refresh failed';
+      res.status(status).json(APIResponse.error(err.code ?? 'INVALID_TOKEN', message));
     }
   }
 
@@ -48,7 +51,8 @@ class AuthController {
       res.json(APIResponse.success(user));
     } catch (err) {
       const status = err.status ?? 404;
-      res.status(status).json(APIResponse.error(err.code ?? 'NOT_FOUND', err.message));
+      const message = err.code ? err.message : 'User not found';
+      res.status(status).json(APIResponse.error(err.code ?? 'NOT_FOUND', message));
     }
   }
 }
