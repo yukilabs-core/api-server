@@ -62,6 +62,8 @@ describe("monitoring routes", () => {
       const res = await request(makeApp()).get("/health/detailed");
       expect(res.status).toBe(503);
       expect(res.body.success).toBe(false);
+      expect(res.body.error).toBe("Database connection failed");
+      expect(res.body.error).not.toContain("db error");
     });
   });
 
@@ -118,14 +120,14 @@ describe("monitoring routes", () => {
       expect(res.text).toContain("API Server");
     });
 
-    it("renders recent errors table when errors exist", async () => {
+    it("renders recent errors table when errors exist, without leaking message", async () => {
       const errorsWithRecent = {
         ...ERRORS,
         recent: [
           {
             timestamp: Date.now(),
             statusCode: 500,
-            message: "fail",
+            message: "internal detail",
             endpoint: "/api/tasks",
           },
         ],
@@ -134,6 +136,7 @@ describe("monitoring routes", () => {
       mockMetrics.getErrorStats.mockReturnValue(errorsWithRecent);
       const res = await request(makeApp()).get("/dashboard");
       expect(res.text).toContain("/api/tasks");
+      expect(res.text).not.toContain("internal detail");
     });
 
     it("shows OFFLINE/degraded when total requests is 0", async () => {

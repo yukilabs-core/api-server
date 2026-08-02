@@ -18,8 +18,9 @@ class TaskService {
       query = query.eq('assigned_to', filters.assigned_to);
     }
     if (filters.q) {
-      // Full-text-style search on title and description
-      query = query.or(`title.ilike.%${filters.q}%,description.ilike.%${filters.q}%`);
+      // Strip PostgREST filter syntax chars to prevent filter injection
+      const q = String(filters.q).replace(/[(),]/g, '');
+      query = query.or(`title.ilike.%${q}%,description.ilike.%${q}%`);
     }
     if (filters.due_before) {
       query = query.lte('due_date', filters.due_before);

@@ -16,7 +16,7 @@ router.get('/health/detailed', (req, res) => {
     res.status(503).json({
       success: false,
       data: health,
-      error: err.message,
+      error: "Database connection failed",
     });
   }
 });
@@ -32,7 +32,7 @@ router.get('/metrics', (req, res) => {
   } catch (err) {
     res.status(500).json({
       success: false,
-      error: err.message,
+      error: "Failed to retrieve metrics",
     });
   }
 });
@@ -50,7 +50,7 @@ router.get('/errors', (req, res) => {
   } catch (err) {
     res.status(500).json({
       success: false,
-      error: err.message,
+      error: "Failed to retrieve error statistics",
     });
   }
 });
@@ -176,14 +176,13 @@ router.get('/dashboard', (req, res) => {
           ${errors.recent.length > 0 ? `
             <table style="margin-top: 15px;">
               <thead>
-                <tr><th>Time</th><th>Status</th><th>Message</th><th>Endpoint</th></tr>
+                <tr><th>Time</th><th>Status</th><th>Endpoint</th></tr>
               </thead>
               <tbody>
                 ${errors.recent.slice(0, 5).map(e => `
                   <tr>
                     <td>${new Date(e.timestamp).toLocaleTimeString('ja-JP')}</td>
                     <td class="error">${e.statusCode}</td>
-                    <td>${e.message}</td>
                     <td class="endpoint">${e.endpoint}</td>
                   </tr>
                 `).join('')}

@@ -18,14 +18,14 @@ try {
 
 function signAccess(payload) {
   return keys
-    ? jwt.sign(payload, keys.privateKey, { expiresIn: '15m', algorithm: 'RS256' })
-    : jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '15m' });
+    ? jwt.sign({ ...payload, type: 'access' }, keys.privateKey, { expiresIn: '15m', algorithm: 'RS256' })
+    : jwt.sign({ ...payload, type: 'access' }, process.env.JWT_SECRET, { expiresIn: '15m' });
 }
 
 function signRefresh(payload) {
   return keys
-    ? jwt.sign(payload, keys.privateKey, { expiresIn: '30d', algorithm: 'RS256' })
-    : jwt.sign(payload, process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET, { expiresIn: '30d' });
+    ? jwt.sign({ ...payload, type: 'refresh' }, keys.privateKey, { expiresIn: '30d', algorithm: 'RS256' })
+    : jwt.sign({ ...payload, type: 'refresh' }, process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET, { expiresIn: '30d' });
 }
 
 class AuthService {
@@ -56,19 +56,7 @@ class AuthService {
       userRole = user.role ?? 'viewer';
       userName = user.name;
     } else {
-      // Dev fallback: look up by email only (no password check — Supabase not configured)
-      console.warn('[AuthService] SUPABASE not configured — skipping password verification (dev mode)');
-      const { data: user, error } = await supabase
-        .from('users')
-        .select('id, name, email, role')
-        .eq('email', email)
-        .single();
-      if (error || !user) {
-        throw Object.assign(new Error('User not found'), { code: 'INVALID_CREDENTIALS', status: 401 });
-      }
-      userId = user.id;
-      userRole = user.role ?? 'viewer';
-      userName = user.name;
+      throw Object.assign(new Error('Authentication service unavailable'), { code: 'SERVICE_UNAVAILABLE', status: 503 });
     }
 
     const accessToken = signAccess({ user_id: userId, email, role: userRole });
@@ -130,6 +118,10 @@ class AuthService {
         ? jwt.verify(token, keys.publicKey)
         : jwt.verify(token, process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET);
     } catch {
+      throw Object.assign(new Error('Invalid or expired refresh token'), { code: 'INVALID_TOKEN', status: 401 });
+    }
+
+    if (decoded.type !== 'refresh') {
       throw Object.assign(new Error('Invalid or expired refresh token'), { code: 'INVALID_TOKEN', status: 401 });
     }
 
