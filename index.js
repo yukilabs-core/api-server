@@ -26,7 +26,9 @@ app.use(cors({
     'http://localhost:4321',
     'https://portfolio.pages.dev',
     'https://yukilabs-core.pages.dev',
-    'https://dainty-toffee-00e8a2.netlify.app'
+    'https://dainty-toffee-00e8a2.netlify.app',
+    'https://knowledge-db-web.vercel.app',
+    /^https:\/\/knowledge-db-web-[a-z0-9-]+-yukilabs\.vercel\.app$/,  // Vercel preview
   ],
   credentials: true
 }));
@@ -56,6 +58,6 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-  console.log(`Swagger UI: http://localhost:${PORT}/api-docs`);
+  process.stdout.write(`Server running on port ${PORT}\n`);
+  process.stdout.write(`Swagger UI: http://localhost:${PORT}/api-docs\n`);
 });
