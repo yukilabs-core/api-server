@@ -56,19 +56,7 @@ class AuthService {
       userRole = user.role ?? 'viewer';
       userName = user.name;
     } else {
-      // Dev fallback: look up by email only (no password check — Supabase not configured)
-      console.warn('[AuthService] SUPABASE not configured — skipping password verification (dev mode)');
-      const { data: user, error } = await supabase
-        .from('users')
-        .select('id, name, email, role')
-        .eq('email', email)
-        .single();
-      if (error || !user) {
-        throw Object.assign(new Error('User not found'), { code: 'INVALID_CREDENTIALS', status: 401 });
-      }
-      userId = user.id;
-      userRole = user.role ?? 'viewer';
-      userName = user.name;
+      throw Object.assign(new Error('Authentication service unavailable'), { code: 'SERVICE_UNAVAILABLE', status: 503 });
     }
 
     const accessToken = signAccess({ user_id: userId, email, role: userRole });

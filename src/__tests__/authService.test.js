@@ -46,7 +46,7 @@ function mockChain(returnValue) {
   return chain;
 }
 
-describe("AuthService (HS256 / dev-fallback mode)", () => {
+describe("AuthService (HS256 / Supabase-unconfigured)", () => {
   beforeEach(() => vi.clearAllMocks());
 
   describe("login", () => {
@@ -56,27 +56,10 @@ describe("AuthService (HS256 / dev-fallback mode)", () => {
       });
     });
 
-    it("throws INVALID_CREDENTIALS when user is not found in dev mode", async () => {
-      const chain = mockChain({ data: null, error: { message: "not found" } });
-      mockFrom.mockReturnValue(chain);
+    it("throws SERVICE_UNAVAILABLE when Supabase not configured", async () => {
       await expect(
         authService.login("ghost@x.com", "pw"),
-      ).rejects.toMatchObject({ code: "INVALID_CREDENTIALS" });
-    });
-
-    it("returns tokens when user is found in dev mode", async () => {
-      const user = {
-        id: "u1",
-        name: "Alice",
-        email: "alice@x.com",
-        role: "admin",
-      };
-      const chain = mockChain({ data: user, error: null });
-      mockFrom.mockReturnValue(chain);
-      const result = await authService.login("alice@x.com", "any");
-      expect(result).toHaveProperty("access_token");
-      expect(result).toHaveProperty("refresh_token");
-      expect(result.user.role).toBe("admin");
+      ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
     });
   });
 

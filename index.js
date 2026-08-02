@@ -15,6 +15,8 @@ import taskRoutes from './src/routes/tasks.js';
 import authRoutes from './src/routes/auth.js';
 import dashboardRoutes from './src/routes/dashboard.js';
 import monitoringRoutes from './src/routes/monitoring.js';
+import authMiddleware from './src/middleware/auth.middleware.js';
+import requireRole from './src/middleware/roleMiddleware.js';
 
 const app = express();
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -39,7 +41,7 @@ app.use(metricsMiddleware);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/monitoring', monitoringRoutes);
+app.use('/api/monitoring', authMiddleware, requireRole('admin'), monitoringRoutes);
 
 const swaggerDocument = JSON.parse(
   readFileSync(join(__dirname, 'swagger.json'), 'utf-8')

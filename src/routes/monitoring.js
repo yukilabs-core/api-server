@@ -176,14 +176,13 @@ router.get('/dashboard', (req, res) => {
           ${errors.recent.length > 0 ? `
             <table style="margin-top: 15px;">
               <thead>
-                <tr><th>Time</th><th>Status</th><th>Message</th><th>Endpoint</th></tr>
+                <tr><th>Time</th><th>Status</th><th>Endpoint</th></tr>
               </thead>
               <tbody>
                 ${errors.recent.slice(0, 5).map(e => `
                   <tr>
                     <td>${new Date(e.timestamp).toLocaleTimeString('ja-JP')}</td>
                     <td class="error">${e.statusCode}</td>
-                    <td>${e.message}</td>
                     <td class="endpoint">${e.endpoint}</td>
                   </tr>
                 `).join('')}
